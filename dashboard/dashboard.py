@@ -222,7 +222,7 @@ if not orders_level_df.empty:
     })
     rfm_df.columns = ["customer_unique_id", "max_order_timestamp", "frequency", "monetary"]
 
-    recent_date = orders_level_df["order_purchase_timestamp"].max()
+    recent_date = orders_level_df["order_purchase_timestamp"].max() + pd.Timedelta(days=1)
     rfm_df["recency"] = (recent_date - rfm_df["max_order_timestamp"]).dt.days
     rfm_df["short_id"] = rfm_df["customer_unique_id"].str[:8]
 
@@ -238,7 +238,8 @@ if not orders_level_df.empty:
     ax4[0].set_xlabel("Customer ID (8 digit awal)")
     ax4[0].set_ylabel(None)
     ax4[0].set_ylim(0, max(top_recency["recency"].max() * 1.2, 5))
-    ax4[0].bar_label(ax4[0].containers[0], fmt="%.0f", padding=3)
+    for container in ax4[0].containers:
+        ax4[0].bar_label(container, fmt="%.0f", padding=3)
     ax4[0].tick_params(axis="x", rotation=30)
 
     top_freq = rfm_df.sort_values(by="frequency", ascending=False).head(5)
